@@ -50,12 +50,13 @@
       <label id="h2-label">Подзаголовок (H2)</label>
       <div id="h2" class="input editable" contenteditable="plaintext-only" role="textbox" aria-multiline="true" aria-labelledby="h2-label" spellcheck="false"></div>
 
-      <p class="warn" id="overflow" hidden>Текст слишком длинный и не помещается даже в самом мелком размере. Сократи его, иначе он выйдет за безопасную зону.</p>
+      <p class="warn" id="overflow" hidden>Текст слишком длинный и не помещается в безопасную зону даже немного уменьшенным. Сократи его, иначе он выйдет за край.</p>
 
       <div class="row">
         <span class="row-label">Положение</span>
         <div class="seg" id="positions" role="group" aria-label="Положение текста">
           <button type="button" data-pos="top">Сверху</button>
+          <button type="button" data-pos="center">По центру</button>
           <button type="button" data-pos="bottom">Снизу</button>
         </div>
       </div>

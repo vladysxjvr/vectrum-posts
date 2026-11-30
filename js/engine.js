@@ -383,10 +383,7 @@ window.createEngine = function (cv) {
       if (logo) window.TextLayer.drawLogo(ctx, mark, F.logo, logo.word, TK[T.logoText]);
       if (!o.text) return null;
       let z = F.text;
-      if (logo && o.text.pos === 'top') { // keep the headline clear of the logo
-        const top = Math.max(z.top, F.logo.y + F.logo.h + F.logo.gap);
-        z = { ...z, top, maxH: z.maxH - (top - z.top) };
-      }
+      if (logo) z = { ...z, top: Math.max(z.top, F.logo.y + F.logo.h + F.logo.gap) }; // keep the headline clear of the logo
       return window.TextLayer.draw(ctx, { ...o.text, colors: { h1: TK[T.h1], h2: TK[T.h2] } }, z);
     },
   };
