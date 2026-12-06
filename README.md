@@ -11,6 +11,7 @@ js/variants.js    шаблоны (вкладки), форматы, темы и �
 img/              значок Vectrum с www.vectrumspace.eu, к нему рисуется подпись Dev или Space
 js/engine.js      рисование анимаций на Canvas, портировано из vectrum-bg
 js/text.js        заголовки: перенос строк и автоподбор размера
+js/phone.js       телефон со скриншотами или видео приложения, 5 видов анимации
 js/editor.js      интерфейс и скачивание
 js/vendor/        Mediabunny 1.65.2: сборка MP4 в браузере (MPL-2.0)
 fonts/            Raleway и Raleway Italic: латиница и кириллица

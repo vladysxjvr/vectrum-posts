@@ -64,6 +64,22 @@
     </section>
 
     <section>
+      <h2>Телефон с приложением</h2>
+      <input type="file" id="phone-file" accept="image/*,video/mp4,video/quicktime,video/webm" multiple hidden>
+      <div class="bg-pick">
+        <button type="button" class="btn" id="phone-pick">Выбрать скриншоты или видео</button>
+        <button type="button" class="btn ghost" id="phone-clear" hidden>Убрать</button>
+      </div>
+      <p class="hint" id="phone-name">Можно выбрать до 5 скриншотов сразу или одно видео с записью экрана.</p>
+      <p class="warn" id="phone-error" hidden></p>
+      <div class="phone-options" id="phone-options" hidden>
+        <span class="row-label">Анимация телефона</span>
+        <div class="seg wrap" id="phone-modes" role="group" aria-label="Анимация телефона"></div>
+        <p class="hint" id="phone-hint"></p>
+      </div>
+    </section>
+
+    <section>
       <h2>Фон</h2>
       <input type="file" id="file" accept="image/*,video/mp4,video/quicktime,video/webm" hidden>
       <div class="bg-pick">
@@ -124,6 +140,7 @@
 <script src="js/data/europe-dots.js"></script>
 <script src="js/variants.js"></script>
 <script src="js/text.js"></script>
+<script src="js/phone.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/vendor/mediabunny.min.js"></script>
 <script src="js/editor.js"></script>

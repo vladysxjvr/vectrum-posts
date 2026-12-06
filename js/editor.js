@@ -19,41 +19,46 @@
     bg: null, // { kind, name, source, w, h, url, file?, track?, input?, duration?, first?, hasAudio? }
     melody: null, // { name, url, el, buffer }
     muted: true,
+    phoneMode: 'float',
+    phone: [], // app screens in the phone: up to 5 images or one video, same shape as bg
   };
   S.h1.styles = [...S.h1.text].map((_, i) => i >= 19 ? { c: TK.accentMain } : null);
 
   const STORE = 'vectrum-posts-v1';
   try {
     const saved = JSON.parse(localStorage.getItem(STORE) || 'null');
-    if (saved) for (const k of ['variant', 'format', 'theme', 'logo', 'h1', 'h2', 'line', 'pos', 'dim', 'anim']) if (k in saved) S[k] = saved[k];
+    if (saved) for (const k of ['variant', 'format', 'theme', 'logo', 'h1', 'h2', 'line', 'pos', 'dim', 'anim', 'phoneMode']) if (k in saved) S[k] = saved[k];
     if (typeof S.h2 === 'string') S.h2 = { text: S.h2, styles: [] }; // saved by the first version
     if (S.h1.marks) S.h1 = { text: S.h1.text, styles: S.h1.marks.map(m => m ? { c: TK.accentMain } : null) };
     if (!window.VARIANTS[S.variant]) S.variant = '02-network';
     if (!window.FORMATS[S.format]) S.format = '9x16';
     if (!window.THEMES[S.theme]) S.theme = 'dark';
     if (!window.LOGOS[S.logo]) S.logo = 'dev';
+    if (!window.PhoneLayer.MODES[S.phoneMode]) S.phoneMode = 'float';
   } catch (e) { /* storage is only a convenience */ }
   function remember() {
-    try { localStorage.setItem(STORE, JSON.stringify({ variant: S.variant, format: S.format, theme: S.theme, logo: S.logo, h1: S.h1, h2: S.h2, line: S.line, pos: S.pos, dim: S.dim, anim: S.anim })); } catch (e) { /* see above */ }
+    try { localStorage.setItem(STORE, JSON.stringify({ variant: S.variant, format: S.format, theme: S.theme, logo: S.logo, h1: S.h1, h2: S.h2, line: S.line, pos: S.pos, dim: S.dim, anim: S.anim, phoneMode: S.phoneMode })); } catch (e) { /* see above */ }
   }
 
   // ---------- drawing ----------
   let frame = 0, playing = true, t0 = 0, dirty = true, busy = false, lastFrame = -1;
 
-  function drawOptions(grain, source) {
-    const bg = S.bg && { source: source === undefined ? bgSource() : source, w: S.bg.w, h: S.bg.h };
-    return { grain, bg, zoom: S.zoom, panX: S.panX, panY: S.panY, dim: S.dim, anim: S.anim, textPos: S.pos, logo: S.logo, text: { h1: S.h1, h2: S.h2, line: S.line, pos: S.pos } };
+  const phoneVideo = () => S.phone[0] && S.phone[0].kind === 'video' ? S.phone[0] : null;
+  const liveSource = m => m.kind === 'video' && m.source.readyState < 2 ? null : m.source;
+
+  // source / screen: frames decoded for the export, instead of the live <video> elements
+  function drawOptions(grain, source, screen) {
+    const bg = S.bg && { source: source === undefined ? liveSource(S.bg) : source, w: S.bg.w, h: S.bg.h };
+    const phone = S.phone.length ? { mode: S.phoneMode, media: S.phone.map(m => ({ kind: m.kind, w: m.w, h: m.h, source: m.kind === 'video' && screen !== undefined ? screen : liveSource(m) })) } : null;
+    return { grain, bg, phone, zoom: S.zoom, panX: S.panX, panY: S.panY, dim: S.dim, anim: S.anim, textPos: S.pos, logo: S.logo, text: { h1: S.h1, h2: S.h2, line: S.line, pos: S.pos } };
   }
-  function bgSource() {
-    if (S.bg.kind === 'video' && S.bg.source.readyState < 2) return null;
-    return S.bg.source;
-  }
-  function render(i, grain, source) {
-    const info = engine.draw(i, drawOptions(grain, source));
+  function render(i, grain, source, screen) {
+    const info = engine.draw(i, drawOptions(grain, source, screen));
     $('overflow').hidden = !(info && info.overflow);
   }
-  function rewindMedia() { // video and melody follow the same cycle as the export
-    if (S.bg && S.bg.kind === 'video') S.bg.source.currentTime = 0;
+  function eachVideo(fn) { for (const m of [S.bg, phoneVideo()]) if (m && m.kind === 'video') fn(m.source); }
+  function rewindMedia() { // videos and melody follow the same cycle as the export
+    eachVideo(v => { v.currentTime = 0; });
     if (S.melody) S.melody.el.currentTime = 0;
   }
   function tick(now) {
@@ -64,7 +69,7 @@
       frame = Math.floor((now - t0) / 1000 * FPS) % engine.FRAMES;
       if (frame < lastFrame) rewindMedia();
     }
-    if (frame !== lastFrame || dirty || (S.bg && S.bg.kind === 'video' && playing)) {
+    if (frame !== lastFrame || dirty || (playing && ((S.bg && S.bg.kind === 'video') || phoneVideo()))) {
       render(frame, false);
       lastFrame = frame; dirty = false;
     }
@@ -73,7 +78,7 @@
   function setPlaying(on) {
     playing = on; t0 = 0;
     $('play').textContent = on ? 'Пауза' : 'Играть';
-    if (S.bg && S.bg.kind === 'video') { if (on) S.bg.source.play().catch(() => {}); else S.bg.source.pause(); }
+    eachVideo(v => { if (on) v.play().catch(() => {}); else v.pause(); });
     syncSound();
   }
 
@@ -305,6 +310,60 @@
   $('file').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) setBackgroundFile(f); };
   $('clear').onclick = () => { dropBg(); S.pos = 'top'; bgError(''); bgUi(); syncSound(); dirty = true; };
 
+  // ---------- phone with the app: screenshots or a screen recording ----------
+  const MAX_SCREENS = 5;
+  function buildPhoneModes() {
+    for (const id in window.PhoneLayer.MODES) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.dataset.id = id; b.textContent = window.PhoneLayer.MODES[id].label;
+      b.onclick = () => { S.phoneMode = id; phoneUi(); restart(); remember(); };
+      $('phone-modes').append(b);
+    }
+  }
+  function dropPhone() {
+    for (const m of S.phone) {
+      if (m.kind === 'video') { m.source.pause(); m.source.removeAttribute('src'); m.source.load(); }
+      if (m.input && m.input.dispose) m.input.dispose();
+      URL.revokeObjectURL(m.url);
+    }
+    S.phone = [];
+  }
+  function phoneUi() {
+    const n = S.phone.length, video = phoneVideo();
+    $('phone-clear').hidden = !n; $('phone-options').hidden = !n;
+    $('phone-pick').textContent = n ? 'Выбрать другие файлы' : 'Выбрать скриншоты или видео';
+    $('phone-name').textContent = !n ? `Можно выбрать до ${MAX_SCREENS} скриншотов сразу или одно видео с записью экрана.`
+      : video ? `Видео: ${video.name}. Оно играет на экране телефона без звука.` : `Скриншотов: ${n}. ${S.phone.map(m => m.name).join(', ')}`;
+    for (const b of $('phone-modes').children) b.setAttribute('aria-pressed', b.dataset.id === S.phoneMode);
+    let hint = window.PhoneLayer.MODES[S.phoneMode].hint;
+    if (video && (S.phoneMode === 'scroll' || S.phoneMode === 'slides')) hint += ' С видео экран не листается: на нём идёт запись.';
+    else if (S.phoneMode === 'slides' && n < 2) hint += ' Сейчас скриншот один, поэтому он стоит на месте.';
+    $('phone-hint').textContent = hint;
+  }
+  function phoneError(msg) { $('phone-error').textContent = msg; $('phone-error').hidden = !msg; }
+  const isVideo = f => f.type.startsWith('video') || /\.(mp4|mov|webm|m4v)$/i.test(f.name);
+  async function setPhoneFiles(files) {
+    phoneError('');
+    const video = files.find(isVideo), pick = video ? [video] : files.slice(0, MAX_SCREENS), list = [];
+    try {
+      for (const f of pick) {
+        const url = URL.createObjectURL(f);
+        try { list.push(video ? await loadVideo(f, url) : await loadImage(f, url)); } catch (e) { URL.revokeObjectURL(url); throw e; }
+      }
+    } catch (e) {
+      for (const m of list) URL.revokeObjectURL(m.url);
+      return phoneError(e.message === NOT_READABLE ? NOT_READABLE : 'Не получилось открыть этот файл. Подойдут картинки JPG, PNG, WebP и видео MP4, MOV, WebM.');
+    }
+    dropPhone();
+    S.phone = list;
+    if (video && files.length > 1) phoneError('Видео показывается одно, остальные файлы не добавлены.');
+    else if (files.length > MAX_SCREENS) phoneError(`Добавлены первые ${MAX_SCREENS} скриншотов.`);
+    phoneUi(); restart(); setPlaying(playing);
+  }
+  $('phone-pick').onclick = () => $('phone-file').click();
+  $('phone-file').onchange = e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) setPhoneFiles(f); };
+  $('phone-clear').onclick = () => { dropPhone(); phoneError(''); phoneUi(); dirty = true; };
+
   // drag the background on the preview
   let drag = null;
   cv.addEventListener('pointerdown', e => { if (S.bg && !busy) { drag = { x: e.clientX, y: e.clientY, panX: S.panX, panY: S.panY }; cv.setPointerCapture(e.pointerId); } });
@@ -421,23 +480,24 @@
     // not awaited before the frames: the muxer interleaves both tracks and needs video to move on
     const audioDone = audioSource ? audioSource.add(soundtrack).then(() => audioSource.close()) : null;
 
-    let frames = null, still = null;
-    if (S.bg && S.bg.kind === 'video') {
-      // the cycle sets the length: a longer video is cut, a shorter one loops
+    // the cycle sets the length: a longer video is cut, a shorter one loops
+    function decoded(m) {
+      if (!m || m.kind !== 'video') return null;
       const times = [];
-      for (let i = 0; i < engine.FRAMES; i++) times.push(S.bg.first + (i / FPS) % S.bg.duration);
-      frames = new M.CanvasSink(S.bg.track, { poolSize: 1 }).canvasesAtTimestamps(times);
+      for (let i = 0; i < engine.FRAMES; i++) times.push(m.first + (i / FPS) % m.duration);
+      return { it: new M.CanvasSink(m.track, { poolSize: 1 }).canvasesAtTimestamps(times), still: null };
     }
+    const bgFrames = decoded(S.bg), screenFrames = decoded(phoneVideo());
+    const next = async d => { if (d) { const r = (await d.it.next()).value; if (r) d.still = r.canvas; } return d ? d.still : undefined; };
     try {
       for (let i = 0; i < engine.FRAMES; i++) {
         if (cancelled) { await output.cancel(); return null; }
-        if (frames) { const r = (await frames.next()).value; if (r) still = r.canvas; }
-        render(i, true, frames ? still : undefined);
+        render(i, true, await next(bgFrames), await next(screenFrames));
         await source.add(i / FPS, 1 / FPS);
         if (onProgress) onProgress((i + 1) / engine.FRAMES);
       }
     } finally {
-      if (frames) await frames.return();
+      for (const d of [bgFrames, screenFrames]) if (d) await d.it.return();
     }
     if (audioDone) await audioDone;
     await output.finalize();
@@ -446,8 +506,8 @@
   function setBusy(on) {
     busy = on; $('controls').disabled = on; $('progress').hidden = !on;
     for (const k of fieldKeys) $(k).contentEditable = on ? 'false' : 'plaintext-only'; // a fieldset does not disable contenteditable
-    for (const b of [...$('tabs').children, ...$('formats').children, ...$('themes').children, ...$('logos').children, $('play')]) b.disabled = on;
-    if (S.bg && S.bg.kind === 'video') { if (on) S.bg.source.pause(); else if (playing) S.bg.source.play().catch(() => {}); }
+    for (const b of [...$('tabs').children, ...$('formats').children, ...$('themes').children, ...$('logos').children, ...$('phone-modes').children, $('play')]) b.disabled = on;
+    eachVideo(v => { if (on) v.pause(); else if (playing) v.play().catch(() => {}); });
     syncSound();
     if (!on) restart();
   }
@@ -470,7 +530,7 @@
 
   // ---------- start ----------
   async function start() {
-    buildSwitches(); buildBrandColors();
+    buildSwitches(); buildBrandColors(); buildPhoneModes(); phoneUi();
     writeField($('h1'), S.h1); writeField($('h2'), S.h2); $('line').checked = S.line; $('anim').checked = S.anim;
     $('dim').value = Math.round(S.dim * 100); $('dim-out').textContent = $('dim').value + '%';
     syncToolbar(); bgUi(); applyTemplate();
@@ -484,5 +544,5 @@
   }
   start();
 
-  window.VectrumEditor = { state: S, renderMp4, renderPng, setBackgroundFile, setMelodyFile, setBusy, engine, seek(i) { setPlaying(false); frame = i; dirty = true; } };
+  window.VectrumEditor = { state: S, renderMp4, renderPng, setBackgroundFile, setMelodyFile, setPhoneFiles, setBusy, engine, seek(i) { setPlaying(false); frame = i; dirty = true; } };
 })();

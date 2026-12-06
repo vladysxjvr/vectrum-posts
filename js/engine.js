@@ -364,7 +364,7 @@ window.createEngine = function (cv) {
       if (V.meteors) state.meteors = setupMeteors(V.meteors, rand);
       if (V.route) state.route = setupRoute(V.route);
     },
-    // o: { grain, bg, zoom, panX, panY, dim, anim, textPos, text, logo } ; returns text layout info
+    // o: { grain, bg, zoom, panX, panY, dim, anim, textPos, text, logo, phone } ; returns text layout info
     draw(frame, o = {}) {
       const p = frame / FRAMES; // no modulo: p=1.0 must reproduce p=0 by construction
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.filter = 'none'; ctx.setLineDash([]);
@@ -377,13 +377,20 @@ window.createEngine = function (cv) {
         if (V.meteors) drawMeteors(V.meteors, state.meteors, p);
         if (V.route) drawRoute(V.route, state.route, p);
       }
+      const light = T === window.THEMES.light;
+      if (o.phone) { // a soft brand glow behind the phone ties it to the background
+        const b = window.PhoneLayer.place(F, o.phone.mode);
+        glow(b.cx, b.top + b.h * 0.45, b.h * 0.62, light ? 'lightGlowB' : 'accentMain', (light ? 0.55 : 0.2) * (1 + 0.12 * Math.sin(TAU * p)), T.glowComp);
+      }
       ctx.globalCompositeOperation = 'source-over';
       if (o.grain) applyGrain(frame, C.grain);
+      if (o.phone) window.PhoneLayer.draw(ctx, F, o.phone, p, light);
       const logo = o.logo && window.LOGOS[o.logo] && window.LOGOS[o.logo].word ? window.LOGOS[o.logo] : null;
       if (logo) window.TextLayer.drawLogo(ctx, mark, F.logo, logo.word, TK[T.logoText]);
       if (!o.text) return null;
       let z = F.text;
       if (logo) z = { ...z, top: Math.max(z.top, F.logo.y + F.logo.h + F.logo.gap) }; // keep the headline clear of the logo
+      if (o.phone) z = window.PhoneLayer.textZone(z, F, o.phone.mode);
       return window.TextLayer.draw(ctx, { ...o.text, colors: { h1: TK[T.h1], h2: TK[T.h2] } }, z);
     },
   };

@@ -12,9 +12,13 @@ window.COMMON = {
 
 // Text zones are chosen so the text survives both the Reels UI and the centre crop of the profile grid.
 // logo: mark height h at (x, y); with the text on top, the text starts at least `gap` below it.
+// phone: centre x, top and height of the app phone; peek* = the large phone cut by the bottom edge;
+// side = the phone stands right of the text, else below it; gap = room kept between text and phone.
 window.FORMATS = {
-  "9x16": { label: "9:16 · Reels", w: 1080, h: 1920, text: { x: 80, maxW: 850, top: 300, bottom: 1580, h1: 88, h2: 36 }, logo: { x: 80, y: 270, h: 72, gap: 56 } },
-  "1x1":  { label: "1:1 · Пост",   w: 1080, h: 1080, text: { x: 80, maxW: 920, top: 110, bottom: 990,  h1: 80, h2: 34 }, logo: { x: 80, y: 72,  h: 58, gap: 44 } },
+  "9x16": { label: "9:16 · Reels", w: 1080, h: 1920, text: { x: 80, maxW: 850, top: 300, bottom: 1580, h1: 88, h2: 36 }, logo: { x: 80, y: 270, h: 72, gap: 56 },
+            phone: { cx: 540, top: 860, h: 960, peekCx: 540, peekTop: 1010, peekH: 1560, side: false, gap: 60 } },
+  "1x1":  { label: "1:1 · Пост",   w: 1080, h: 1080, text: { x: 80, maxW: 920, top: 110, bottom: 990,  h1: 80, h2: 34 }, logo: { x: 80, y: 72,  h: 58, gap: 44 },
+            phone: { cx: 840, top: 130, h: 820, peekCx: 910, peekTop: 300, peekH: 1100, side: true, gap: 50 } },
 };
 
 // Brand signature next to the mark: "Vectrum" + the accent word.
