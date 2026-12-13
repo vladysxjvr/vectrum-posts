@@ -21,13 +21,15 @@
     muted: true,
     phoneMode: 'float',
     phone: [], // app screens in the phone: up to 5 images or one video, same shape as bg
+    mascot: null, // reaction id from MascotLayer.CLIPS, or null
+    mascotFrames: null, // its decoded frames
   };
   S.h1.styles = [...S.h1.text].map((_, i) => i >= 19 ? { c: TK.accentMain } : null);
 
   const STORE = 'vectrum-posts-v1';
   try {
     const saved = JSON.parse(localStorage.getItem(STORE) || 'null');
-    if (saved) for (const k of ['variant', 'format', 'theme', 'logo', 'h1', 'h2', 'line', 'pos', 'dim', 'anim', 'phoneMode']) if (k in saved) S[k] = saved[k];
+    if (saved) for (const k of ['variant', 'format', 'theme', 'logo', 'h1', 'h2', 'line', 'pos', 'dim', 'anim', 'phoneMode', 'mascot']) if (k in saved) S[k] = saved[k];
     if (typeof S.h2 === 'string') S.h2 = { text: S.h2, styles: [] }; // saved by the first version
     if (S.h1.marks) S.h1 = { text: S.h1.text, styles: S.h1.marks.map(m => m ? { c: TK.accentMain } : null) };
     if (!window.VARIANTS[S.variant]) S.variant = '02-network';
@@ -35,9 +37,10 @@
     if (!window.THEMES[S.theme]) S.theme = 'dark';
     if (!window.LOGOS[S.logo]) S.logo = 'dev';
     if (!window.PhoneLayer.MODES[S.phoneMode]) S.phoneMode = 'float';
+    if (!window.MascotLayer.CLIPS[S.mascot]) S.mascot = null;
   } catch (e) { /* storage is only a convenience */ }
   function remember() {
-    try { localStorage.setItem(STORE, JSON.stringify({ variant: S.variant, format: S.format, theme: S.theme, logo: S.logo, h1: S.h1, h2: S.h2, line: S.line, pos: S.pos, dim: S.dim, anim: S.anim, phoneMode: S.phoneMode })); } catch (e) { /* see above */ }
+    try { localStorage.setItem(STORE, JSON.stringify({ variant: S.variant, format: S.format, theme: S.theme, logo: S.logo, h1: S.h1, h2: S.h2, line: S.line, pos: S.pos, dim: S.dim, anim: S.anim, phoneMode: S.phoneMode, mascot: S.mascot })); } catch (e) { /* see above */ }
   }
 
   // ---------- drawing ----------
@@ -50,7 +53,8 @@
   function drawOptions(grain, source, screen) {
     const bg = S.bg && { source: source === undefined ? liveSource(S.bg) : source, w: S.bg.w, h: S.bg.h };
     const phone = S.phone.length ? { mode: S.phoneMode, media: S.phone.map(m => ({ kind: m.kind, w: m.w, h: m.h, source: m.kind === 'video' && screen !== undefined ? screen : liveSource(m) })) } : null;
-    return { grain, bg, phone, zoom: S.zoom, panX: S.panX, panY: S.panY, dim: S.dim, anim: S.anim, textPos: S.pos, logo: S.logo, text: { h1: S.h1, h2: S.h2, line: S.line, pos: S.pos } };
+    const mascot = S.mascot && S.mascotFrames ? { frames: S.mascotFrames } : null;
+    return { grain, bg, phone, mascot, zoom: S.zoom, panX: S.panX, panY: S.panY, dim: S.dim, anim: S.anim, textPos: S.pos, logo: S.logo, text: { h1: S.h1, h2: S.h2, line: S.line, pos: S.pos } };
   }
   function render(i, grain, source, screen) {
     const info = engine.draw(i, drawOptions(grain, source, screen));
@@ -364,6 +368,37 @@
   $('phone-file').onchange = e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) setPhoneFiles(f); };
   $('phone-clear').onclick = () => { dropPhone(); phoneError(''); phoneUi(); dirty = true; };
 
+  // ---------- mascot Glitch: one of his 12 reactions ----------
+  let mascotLoad = 0; // the newest pick wins when clicks overtake the decoding
+  function buildMascots() {
+    for (const id of [null, ...Object.keys(window.MascotLayer.CLIPS)]) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.dataset.id = id || ''; b.textContent = id ? window.MascotLayer.CLIPS[id].label : 'Без маскота';
+      b.onclick = () => setMascot(id);
+      $('mascots').append(b);
+    }
+  }
+  function mascotUi() { for (const b of $('mascots').children) b.setAttribute('aria-pressed', b.dataset.id === (S.mascot || '')); }
+  async function setMascot(id) {
+    const n = ++mascotLoad;
+    S.mascot = id; S.mascotFrames = null; mascotUi(); remember();
+    $('mascot-error').hidden = true;
+    $('mascot-hint').textContent = id ? 'Загружаю…' : 'Глитч повторяет выбранную реакцию 4 раза за 10 секунд.';
+    if (id) {
+      try {
+        const frames = await window.MascotLayer.load(id);
+        if (n !== mascotLoad) return;
+        S.mascotFrames = frames;
+      } catch (e) {
+        if (n !== mascotLoad) return;
+        S.mascot = null; mascotUi(); remember();
+        $('mascot-error').textContent = 'Не получилось загрузить анимацию. Открой страницу в Chrome или Edge на компьютере.'; $('mascot-error').hidden = false;
+      }
+      $('mascot-hint').textContent = 'Глитч повторяет выбранную реакцию 4 раза за 10 секунд.';
+    }
+    restart();
+  }
+
   // drag the background on the preview
   let drag = null;
   cv.addEventListener('pointerdown', e => { if (S.bg && !busy) { drag = { x: e.clientX, y: e.clientY, panX: S.panX, panY: S.panY }; cv.setPointerCapture(e.pointerId); } });
@@ -506,7 +541,7 @@
   function setBusy(on) {
     busy = on; $('controls').disabled = on; $('progress').hidden = !on;
     for (const k of fieldKeys) $(k).contentEditable = on ? 'false' : 'plaintext-only'; // a fieldset does not disable contenteditable
-    for (const b of [...$('tabs').children, ...$('formats').children, ...$('themes').children, ...$('logos').children, ...$('phone-modes').children, $('play')]) b.disabled = on;
+    for (const b of [...$('tabs').children, ...$('formats').children, ...$('themes').children, ...$('logos').children, ...$('phone-modes').children, ...$('mascots').children, $('play')]) b.disabled = on;
     eachVideo(v => { if (on) v.pause(); else if (playing) v.play().catch(() => {}); });
     syncSound();
     if (!on) restart();
@@ -530,7 +565,8 @@
 
   // ---------- start ----------
   async function start() {
-    buildSwitches(); buildBrandColors(); buildPhoneModes(); phoneUi();
+    buildSwitches(); buildBrandColors(); buildPhoneModes(); phoneUi(); buildMascots();
+    if (S.mascot) setMascot(S.mascot); else mascotUi();
     writeField($('h1'), S.h1); writeField($('h2'), S.h2); $('line').checked = S.line; $('anim').checked = S.anim;
     $('dim').value = Math.round(S.dim * 100); $('dim-out').textContent = $('dim').value + '%';
     syncToolbar(); bgUi(); applyTemplate();
@@ -544,5 +580,5 @@
   }
   start();
 
-  window.VectrumEditor = { state: S, renderMp4, renderPng, setBackgroundFile, setMelodyFile, setPhoneFiles, setBusy, engine, seek(i) { setPlaying(false); frame = i; dirty = true; } };
+  window.VectrumEditor = { state: S, renderMp4, renderPng, setBackgroundFile, setMelodyFile, setPhoneFiles, setMascot, setBusy, engine, seek(i) { setPlaying(false); frame = i; dirty = true; } };
 })();

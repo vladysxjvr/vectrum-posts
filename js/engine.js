@@ -364,7 +364,7 @@ window.createEngine = function (cv) {
       if (V.meteors) state.meteors = setupMeteors(V.meteors, rand);
       if (V.route) state.route = setupRoute(V.route);
     },
-    // o: { grain, bg, zoom, panX, panY, dim, anim, textPos, text, logo, phone } ; returns text layout info
+    // o: { grain, bg, zoom, panX, panY, dim, anim, textPos, text, logo, phone, mascot } ; returns text layout info
     draw(frame, o = {}) {
       const p = frame / FRAMES; // no modulo: p=1.0 must reproduce p=0 by construction
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.filter = 'none'; ctx.setLineDash([]);
@@ -385,12 +385,14 @@ window.createEngine = function (cv) {
       ctx.globalCompositeOperation = 'source-over';
       if (o.grain) applyGrain(frame, C.grain);
       if (o.phone) window.PhoneLayer.draw(ctx, F, o.phone, p, light);
+      if (o.mascot) window.MascotLayer.draw(ctx, F, { ...o.mascot, withPhone: !!o.phone }, p);
       const logo = o.logo && window.LOGOS[o.logo] && window.LOGOS[o.logo].word ? window.LOGOS[o.logo] : null;
       if (logo) window.TextLayer.drawLogo(ctx, mark, F.logo, logo.word, TK[T.logoText]);
       if (!o.text) return null;
       let z = F.text;
       if (logo) z = { ...z, top: Math.max(z.top, F.logo.y + F.logo.h + F.logo.gap) }; // keep the headline clear of the logo
       if (o.phone) z = window.PhoneLayer.textZone(z, F, o.phone.mode);
+      else if (o.mascot) z = window.MascotLayer.textZone(z, F);
       return window.TextLayer.draw(ctx, { ...o.text, colors: { h1: TK[T.h1], h2: TK[T.h2] } }, z);
     },
   };
