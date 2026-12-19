@@ -1,4 +1,4 @@
-/* Stars behind "capabilities" -> "banner" on the home page, replacing the LandingParticles layer:
+/* Stars behind the page content under the hero (home: "before / after" -> "banner"), replacing the LandingParticles layer:
    a twinkling sky of small blue stars (each fades in and out on its own rhythm) and, now and then,
    a falling star with a blue tail flying up-right like the old particles (-10°).
    One viewport-sized canvas, sticky inside a wrapper that spans the sections, so memory stays small
@@ -6,7 +6,8 @@
    Mounted into the existing particles layer after React hydration; its own particles are hidden by CSS. */
 (function () {
   const COLORS = [[96, 165, 250], [111, 127, 255], [77, 118, 247]]; // statusBlueText, markerTone, accentMain
-  const DENSITY = 230 / (1080 * 1080), BIG = 0.1, ALPHA = 0.75, EDGE = 220;
+  // 2026-12-19: the steady stars are dimmer (0.75 -> 0.55) and ~18% smaller (SIZE); falling stars unchanged
+  const DENSITY = 230 / (1080 * 1080), BIG = 0.1, ALPHA = 0.55, SIZE = 0.82, EDGE = 220;
   const METEOR = { every: [3.5, 7], flight: 1.4, travel: 520, tail: 130, angle: -10.08, alpha: 0.7 };
   const MAX_DPR = 2, TAU = Math.PI * 2;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -22,11 +23,11 @@
   let visible = false, raf = 0, retry = 0, last = 0, t0 = performance.now();
 
   function region() {
-    // home page only (QA #1): /pricing has the same pricing -> banner sections but should look like About and Contact
-    // v2: the sky starts at the before / after section (demo/v2.js) when it is there, and covers the /how-it-works page
-    const main = layer.parentElement, how = main.querySelector('[data-vs2="how"]');
-    const first = how || main.querySelector('[data-vs2="ba"]') || main.querySelector('section[class*="__capabilities"]');
-    const lastSec = how || main.querySelector('section[class*="__banner"]') || main.querySelector('section[class*="__faq"]');
+    // every page (2026-12-19, before only the home page, QA #1): from the first block under the hero to the last one.
+    // On the home page the sky starts at the before / after section (demo/v2.js), as before.
+    const main = layer.parentElement;
+    const kids = [...main.children].filter(n => n !== layer && !/__heroSurface/.test(n.className) && n.offsetHeight > 0);
+    const first = main.querySelector('[data-vs2="ba"]') || kids[0], lastSec = kids[kids.length - 1];
     if (!first || !lastSec) return null;
     const m = main.getBoundingClientRect(), a = first.getBoundingClientRect(), b = lastSec.getBoundingClientRect();
     return { top: a.top - m.top, h: b.bottom - a.top };
@@ -47,7 +48,7 @@
       const rand = rng(0x5EED + Math.round(W / 50) * 7919 + t * 104729);
       for (let i = 0; i < perTile; i++) {
         const big = rand() < BIG, s = {
-          x: rand() * W, y: t * TILE + rand() * TILE, big, r: big ? 1.5 + rand() * 0.8 : 0.6 + rand() * 0.9,
+          x: rand() * W, y: t * TILE + rand() * TILE, big, r: SIZE * (big ? 1.5 + rand() * 0.8 : 0.6 + rand() * 0.9),
           c: COLORS[Math.floor(rand() * COLORS.length)], period: 3 + rand() * 6, ph: rand(),
           sharp: 1.5 + rand() * 2.5, base: rand() < 0.25 ? 0.25 : 0,
         };

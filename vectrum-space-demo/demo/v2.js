@@ -33,6 +33,8 @@
     spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/>',
     alert: '<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>',
     support: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
+    monitor: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+    phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
   };
   const svg = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
 
@@ -108,6 +110,32 @@
         note: 'Экраны сняты на демо-данных: имена, компании и номера машин выдуманы. Интерфейс показан на английском, в платформе доступны и другие языки, в том числе русский.', navTitle: 'Разделы',
         ctaTitle: ['Хотите увидеть', 'на своих данных?'], ctaLead: 'Покажем Vectrum на примере вашего автопарка и поможем перенести машины, водителей и клиентов.',
         start: 'Начать бесплатно', demo: 'Записаться на демо',
+        // tabs of the page: [id, icon, label, short label for phones]; "platform" is the screens below
+        tabs: [['driver', 'truck', 'Приложение водителя', 'Водитель'], ['platform', 'monitor', 'Платформа Vectrum', 'Платформа'], ['logist', 'phone', 'Приложение логиста', 'Логист']],
+        driver: {
+          title: ['Приложение водителя', 'изнутри'],
+          lead: 'Настоящие экраны Vectrum Driver. Так водитель получает рейс, видит груз и маршрут, сообщает о поломке и держит связь с логистом.',
+          note: 'Экраны сняты на тестовом рейсе. Приложение показано на польском, доступны и другие языки.',
+          steps: [
+            ['driver-trip', 'Текущий рейс', ['Рейс водителя', 'на одном экране'], 'Водитель открывает приложение и сразу видит, куда ехать: ближайшая точка, время по плану, клиент и карта. Одна кнопка запускает навигацию до погрузки.',
+              ['Точки маршрута и прогресс рейса', 'Навигация, звонок логисту и отметка о задержке', 'Статус «Готов к старту» сразу виден логисту'], ['trip-1', 'trip-2']],
+            ['driver-order', 'Детали заказа', ['Всё о грузе', 'без звонков логисту'], 'Адреса погрузки и выгрузки, инструкции склада, груз, вес и количество мест. Чеки и документы водитель прикрепляет прямо к заказу.',
+              ['Груз, вес, ADR и инструкции склада', 'Данные тахографа: остаток вождения и смены', 'Фото чека или PDF в один клик'], ['order-1', 'order-2']],
+            ['driver-tasks', 'Задания', ['Задания на сегодня', 'и на завтра'], 'Задания по дням и история выполненных рейсов. Здесь же план маршрута и контакт закреплённого логиста.',
+              ['Сегодня, завтра и история', 'План маршрута со временем каждой точки', 'Чат и звонок логисту из задания'], ['tasks-1']],
+            ['driver-fault', 'Неисправность', ['Поломка', 'за пять шагов'], 'Водитель выбирает, что сломалось и может ли ехать дальше, добавляет описание и фото. Логист сразу получает заявку с машиной, временем и пробегом.',
+              ['Шины, тормоза, двигатель, освещение и другое', '«Могу ехать», «доеду до сервиса» или «не могу ехать»', 'Фото и голосовая заметка к заявке'], ['fault-1', 'fault-2']],
+            ['driver-chat', 'Чат', ['Связь с логистом', 'внутри рейса'], 'Сообщения, заявки и звонки в одном месте. Быстрые ответы «В пути», «Опаздываю», «Прошу перезвонить» не требуют набора текста за рулём.',
+              ['Быстрые ответы одним нажатием', 'Заявки о неисправности прямо в переписке', 'Звонок логисту через приложение'], ['chat-1', 'chat-2']],
+            ['driver-profile', 'Профиль', ['Машина и прицеп', 'всегда под рукой'], 'Закреплённые тягач и прицеп с габаритами и массой, документы рейса, контакты и настройки приложения.',
+              ['Тягач и прицеп: размеры, масса, оси', 'Документы текущего рейса', 'Дневная и ночная тема, крупный текст'], ['profile-1', 'profile-2']],
+          ],
+        },
+        logist: {
+          title: ['Приложение логиста', 'изнутри'],
+          lead: 'Vectrum Logist — платформа в телефоне: заказы, карта и чат с водителями, когда логист не за компьютером.',
+          soonTitle: 'Экраны скоро появятся', soonLead: 'Мы готовим настоящие экраны приложения логиста. А пока посмотрите платформу и приложение водителя.',
+        },
         steps: [
           ['tracking', 'Трекинг', ['Вся перевозка', 'на одной карте'], 'Заказы слева, машины и маршрут на карте справа. Выбираете заказ и видите, где машина, сколько осталось ехать и кто за рулём.',
             ['Маршрут и расстояние с учётом грузовых ограничений', 'Статусы заказов: в пути, загрузка, задержка', 'Чат и звонок водителю прямо из карточки заказа']],
@@ -212,6 +240,31 @@
         note: 'Screens are taken on demo data: names, companies and plates are made up.', navTitle: 'Sections',
         ctaTitle: ['Want to see it', 'with your data?'], ctaLead: 'We will show Vectrum on your own fleet and help you move vehicles, drivers and customers.',
         start: 'Start for free', demo: 'Book a demo',
+        tabs: [['driver', 'truck', 'Driver app', 'Driver'], ['platform', 'monitor', 'Vectrum platform', 'Platform'], ['logist', 'phone', 'Dispatcher app', 'Dispatcher']],
+        driver: {
+          title: ['The driver app', 'from the inside'],
+          lead: 'Real screens of Vectrum Driver. This is how a driver gets a trip, sees the cargo and the route, reports a fault and stays in touch with dispatch.',
+          note: 'Screens are taken on a test trip. The app is shown in Polish, other languages are available.',
+          steps: [
+            ['driver-trip', 'Current trip', ['The trip', 'on one screen'], 'The driver opens the app and sees where to go: the next stop, the planned time, the customer and the map. One button starts navigation to loading.',
+              ['Route stops and trip progress', 'Navigation, a call to dispatch and a delay report', '“Ready to start” is visible to dispatch at once'], ['trip-1', 'trip-2']],
+            ['driver-order', 'Order details', ['Everything about the cargo', 'without calling dispatch'], 'Loading and unloading addresses, warehouse instructions, cargo, weight and pallets. The driver attaches receipts and documents to the order.',
+              ['Cargo, weight, ADR and warehouse instructions', 'Tachograph data: driving and shift time left', 'Receipt photo or PDF in one tap'], ['order-1', 'order-2']],
+            ['driver-tasks', 'Tasks', ['Tasks for today', 'and tomorrow'], 'Tasks by day and the history of finished trips, with the route plan and the assigned dispatcher.',
+              ['Today, tomorrow and history', 'Route plan with the time of every stop', 'Chat and call dispatch from the task'], ['tasks-1']],
+            ['driver-fault', 'Faults', ['A breakdown report', 'in five steps'], 'The driver picks what broke and whether the truck can go on, adds a description and photos. Dispatch gets the report with the vehicle, time and mileage.',
+              ['Tyres, brakes, engine, lights and more', '“Can drive”, “can reach a workshop” or “cannot drive”', 'Photos and a voice note with the report'], ['fault-1', 'fault-2']],
+            ['driver-chat', 'Chat', ['Dispatch on the line', 'during the trip'], 'Messages, reports and calls in one place. Quick replies like “On my way”, “I’m late”, “Please call me” need no typing at the wheel.',
+              ['Quick replies in one tap', 'Fault reports right in the conversation', 'In-app call to dispatch'], ['chat-1', 'chat-2']],
+            ['driver-profile', 'Profile', ['Truck and trailer', 'always at hand'], 'The assigned tractor and trailer with size and weight, trip documents, contacts and app settings.',
+              ['Tractor and trailer: size, weight, axles', 'Documents of the current trip', 'Day and night theme, large text'], ['profile-1', 'profile-2']],
+          ],
+        },
+        logist: {
+          title: ['The dispatcher app', 'from the inside'],
+          lead: 'Vectrum Logist is the platform in your pocket: orders, the map and chat with drivers when the dispatcher is away from the desk.',
+          soonTitle: 'Screens are coming soon', soonLead: 'We are preparing real screens of the dispatcher app. Meanwhile, have a look at the platform and the driver app.',
+        },
         steps: [
           ['tracking', 'Tracking', ['The whole trip', 'on one map'], 'Orders on the left, trucks and the route on the map. Pick an order and see where the truck is, how far it still goes and who is driving.',
             ['Route and distance with truck restrictions', 'Order status: on the road, loading, delayed', 'Chat and call the driver from the order card']],
@@ -372,34 +425,64 @@
   const faqItems = list => list.map(([q, a]) => el(`<details data-vs2="faq"><summary>${q}</summary><p>${a}</p></details>`));
 
   // /how-it-works: the About page shell (server.js) with its sections hidden; the screens go under the site's own header
+  // the page has three tabs ("Экосистема"): driver app, platform, dispatcher app; ?app=driver|logist picks one
+  const HOW_APPS = ['driver', 'platform', 'logist'];
+  const howApp = () => { const a = new URLSearchParams(location.search).get('app'); return HOW_APPS.includes(a) ? a : 'platform'; };
+  // platform steps show a desktop screen, driver steps one or two phone screens (demo/how/driver-*.jpg, 384×832)
+  const howShots = (id, tag, phones) => phones
+    ? `<div class="vs2h-phones">${phones.map(n => `<figure class="vs2h-shot vs2h-phone" data-src="/__demo/how/driver-${n}.jpg">
+        <img src="/__demo/how/driver-${n}.jpg" alt="${tag}" width="384" height="832" decoding="async"></figure>`).join('')}</div>`
+    : `<figure class="vs2h-shot" data-src="/__demo/how/${id}.jpg"><div class="vs2h-bar"><i></i><i></i><i></i></div>
+        <img src="/__demo/how/${id}.jpg" alt="${tag}" width="1568" height="778" decoding="async"></figure>`;
+  const howBody = (x, steps) => `<div class="vs2h-body">
+      <nav class="vs2h-nav" aria-label="${x.navTitle}"><span>${x.navTitle}</span>
+        ${steps.map(([id, tag], i) => `<a href="#${id}"><b>0${i + 1}</b>${tag}</a>`).join('')}</nav>
+      <div class="vs2h-steps">${steps.map(([id, tag, h, p, li, phones], i) => `
+        <section class="vs2h-step" id="${id}">
+          <div class="vs2h-copy"><div><span class="vs2-step-num">0${i + 1}</span><span class="vs2-step-day">${tag}</span><h2>${h[0]} <em>${h[1]}</em></h2></div>
+            <div><p>${p}</p><ul>${li.map(t => `<li>${svg('check')}<span>${t}</span></li>`).join('')}</ul></div></div>
+          ${howShots(id, tag, phones)}
+        </section>`).join('')}</div>
+    </div>`;
+  const howHero = (title, lead, note) => `<section class="vs2 vs2h-hero"><h1>${title[0]} <em>${title[1]}</em></h1>
+      <p class="vs2-lead">${lead}</p>${note ? `<p class="vs2h-note">${note}</p>` : ''}</section>`;
+
   function howPage(x) {
+    const d = x.driver, l = x.logist;
     const s = el(`<div class="vs2h" data-vs2="how">
-      <section class="vs2 vs2h-hero"><span class="vs2-eyebrow">${x.eyebrow}</span><h1>${x.title[0]} <em>${x.title[1]}</em></h1>
-        <p class="vs2-lead">${x.lead}</p><p class="vs2h-note">${x.note}</p></section>
-      <div class="vs2h-body">
-        <nav class="vs2h-nav" aria-label="${x.navTitle}"><span>${x.navTitle}</span>
-          ${x.steps.map(([id, tag], i) => `<a href="#${id}"><b>0${i + 1}</b>${tag}</a>`).join('')}</nav>
-        <div class="vs2h-steps">${x.steps.map(([id, tag, h, p, li], i) => `
-          <section class="vs2h-step" id="${id}">
-            <div class="vs2h-copy"><div><span class="vs2-step-num">0${i + 1}</span><span class="vs2-step-day">${tag}</span><h2>${h[0]} <em>${h[1]}</em></h2></div>
-              <div><p>${p}</p><ul>${li.map(t => `<li>${svg('check')}<span>${t}</span></li>`).join('')}</ul></div></div>
-            <figure class="vs2h-shot" data-src="/__demo/how/${id}.jpg"><div class="vs2h-bar"><i></i><i></i><i></i></div>
-              <img src="/__demo/how/${id}.jpg" alt="${tag}" width="1568" height="778" decoding="async"></figure>
-          </section>`).join('')}</div>
-      </div>
+      <section class="vs2 vs2h-top"><span class="vs2-eyebrow">${x.eyebrow}</span>
+        <div class="vs2h-tabs" role="tablist">${x.tabs.map(([id, ic, label, short]) => `<button type="button" role="tab" data-app="${id}">${svg(ic)}<span class="l">${label}</span><span class="s">${short}</span></button>`).join('')}</div></section>
+      <div class="vs2h-panel" data-app="driver" role="tabpanel">${howHero(d.title, d.lead, d.note)}${howBody(x, d.steps)}</div>
+      <div class="vs2h-panel" data-app="platform" role="tabpanel">${howHero(x.title, x.lead, x.note)}${howBody(x, x.steps)}</div>
+      <div class="vs2h-panel" data-app="logist" role="tabpanel">${howHero(l.title, l.lead)}
+        <div class="vs2h-soon"><div class="vs2h-phones">${[0, 1].map(() => `<div class="vs2h-phone vs2h-ghost"><i></i><i></i><i></i><i></i><i></i></div>`).join('')}</div>
+          <div class="vs2-card"><span class="vs2-ico">${svg('phone')}</span><h2>${l.soonTitle}</h2><p>${l.soonLead}</p>
+            <div><button type="button" class="vs2-btn" data-go="platform">${x.tabs[1][2]}${svg('arrow')}</button><button type="button" class="vs2-btn ghost" data-go="driver">${x.tabs[0][2]}</button></div></div></div></div>
       <section class="vs2 vs2h-cta"><div class="vs2-card">
         <h2>${x.ctaTitle[0]} <em>${x.ctaTitle[1]}</em></h2><p>${x.ctaLead}</p>
         <div><a class="vs2-btn" href="${REGISTER}">${x.start}${svg('arrow')}</a><a class="vs2-btn ghost" href="mailto:sales@vectrumspace.eu?subject=Demo%20Vectrum%20Space">${x.demo}</a></div>
       </div></section>
       <div class="vs2h-zoom" hidden><img alt=""></div>
     </div>`);
-    // the section in view is highlighted in the side menu
-    const links = [...s.querySelectorAll('.vs2h-nav a')];
+    // the section in view is highlighted in the side menu of its tab
     const spy = new IntersectionObserver(es => es.forEach(e => {
-      if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+      if (e.isIntersecting) e.target.closest('.vs2h-panel').querySelectorAll('.vs2h-nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
     }), { rootMargin: '-35% 0px -60% 0px' });
     s.querySelectorAll('.vs2h-step').forEach(st => spy.observe(st));
-    links[0].classList.add('on');
+    s.querySelectorAll('.vs2h-nav').forEach(n => n.firstElementChild.nextElementSibling.classList.add('on'));
+    // tabs: only the chosen panel is shown, the address keeps the choice (?app=) for sharing and reload
+    const show = app => {
+      s.querySelectorAll('.vs2h-panel').forEach(p => { p.hidden = p.dataset.app !== app; });
+      s.querySelectorAll('.vs2h-tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.app === app));
+      const url = '/how-it-works' + (app === 'platform' ? '' : '?app=' + app);
+      if (location.pathname + location.search !== url) history.replaceState(history.state, '', url);
+    };
+    s.show = show;
+    s.addEventListener('click', e => {
+      const b = e.target.closest('[data-app], [data-go]');
+      if (b && b.tagName === 'BUTTON') { show(b.dataset.app || b.dataset.go); if (b.dataset.go) s.scrollIntoView(); }
+    });
+    show(howApp());
     // a screen opens full size on click, Esc or a click closes it
     const zoom = s.querySelector('.vs2h-zoom');
     s.addEventListener('click', e => {
@@ -422,7 +505,31 @@
     if (location.hash) { const target = document.getElementById(location.hash.slice(1)); if (target) target.scrollIntoView(); }
   }
 
+  // "Экосистема" in the header (and the hero / footer links to the old band) open /how-it-works;
+  // footer "Vectrum Driver" / "Vectrum Logist" open their tab. The links are Next <Link>s that would push /#ecosystem,
+  // so the href is rewritten for new tabs and a plain click is taken over before React sees it.
+  const ECO = 'a[href="/#ecosystem"], a[href="#ecosystem"], a[href^="/how-it-works"]';
+  const ecoHref = a => /driver/i.test(a.textContent) ? '/how-it-works?app=driver' : /logist/i.test(a.textContent) ? '/how-it-works?app=logist' : '/how-it-works';
+  function fixLinks() {
+    document.querySelectorAll(ECO).forEach(a => a.setAttribute('href', ecoHref(a)));
+    // on /how-it-works "Экосистема" is the current menu item (server.js removes the highlight from "О нас")
+    const cur = document.querySelector('header nav a[aria-current="page"]'), eco = document.querySelector('header nav a[href^="/how-it-works"]');
+    const cls = cur && [...cur.classList].find(c => c.endsWith('__current'));
+    document.querySelectorAll('header nav a.vs2-eco').forEach(a => { if (location.pathname !== '/how-it-works') a.classList.remove('vs2-eco', a.dataset.vs2cur); });
+    if (location.pathname === '/how-it-works' && eco && cls && !eco.classList.contains('vs2-eco')) { eco.classList.add('vs2-eco', cls); eco.dataset.vs2cur = cls; }
+  }
+  // on window in the capture phase: React listens on the document itself, a listener there may come too late
+  addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest(ECO);
+    if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const url = new URL(ecoHref(a), location.href), how = document.querySelector('[data-vs2="how"]');
+    if (location.pathname === '/how-it-works' && how && how.show) { how.show(url.searchParams.get('app') || 'platform'); scrollTo({ top: 0, behavior: 'instant' }); }
+    else location.assign(url.pathname + url.search);
+  }, true);
+
   function mount() {
+    fixLinks();
     if (location.pathname === '/how-it-works') return mountHow();
     // client-side navigation left /how-it-works: its "hide the About sections" style must not stay
     const hs = document.getElementById('vs2-how-style'); if (hs) hs.remove();
@@ -450,8 +557,6 @@
     if (carousel) carousel.after(trial(x.trial));
     const qs = faq.querySelector('[class*="__questions"]');
     if (qs) faqItems(x.faq).forEach(d => qs.appendChild(d));
-    // links that pointed at the hidden band (footer "Vectrum Driver / Logist", hero "Как это работает") now land on before / after
-    main.ownerDocument.querySelectorAll('a[href="/#ecosystem"], a[href="#ecosystem"]').forEach(a => a.setAttribute('href', '/#before-after'));
   }
 
   const hydrated = n => Object.keys(n).some(k => k.startsWith('__reactFiber'));

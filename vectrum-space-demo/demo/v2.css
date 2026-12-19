@@ -138,7 +138,17 @@ main > [class*="__ecosystemBand"] { display: none !important; }
 /* ---------- /how-it-works (demo/v2.js howPage) ---------- */
 .vs2h { --acc: #4D76F7; --line: rgba(77,118,247,.125); --card: rgba(18,22,37,.8); --txt: #F5F6FB; --muted: #B2B7C6; --dim: #7E869B;
   position: relative; z-index: 1; color: var(--txt); }
-.vs2h-hero { text-align: center; padding: 56px 0 24px; }
+.vs2h-top { text-align: center; padding: 56px 0 0; }
+.vs2h-hero { text-align: center; padding: 28px 0 24px; }
+/* tabs: driver app / platform / dispatcher app; on phones the short labels */
+.vs2h-tabs { display: inline-flex; gap: 4px; margin-top: 20px; padding: 5px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); }
+.vs2h-tabs button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px;
+  background: transparent; color: #A8B8D8; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; transition: background .2s, color .2s; }
+.vs2h-tabs button svg { flex: none; width: 18px; height: 18px; }
+.vs2h-tabs button:hover { background: rgba(77,118,247,.08); color: var(--txt); }
+.vs2h-tabs button[aria-selected="true"] { background: var(--acc); color: #fff; font-weight: 600; }
+.vs2h-tabs .s { display: none; }
+.vs2h-panel[hidden] { display: none; }
 .vs2h-hero h1 { margin: 16px 0 0; font-size: clamp(34px, 5vw, 56px); line-height: 1.1; font-weight: 700; }
 .vs2h em { font-style: normal; color: var(--acc); }
 .vs2h-hero p.vs2-lead { margin-inline: auto; max-width: 680px; }
@@ -168,6 +178,28 @@ main > [class*="__ecosystemBand"] { display: none !important; }
 .vs2h-bar i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,.14); }
 /* the platform screens are in English for every language of the site (user's decision) */
 .vs2h-shot img { display: block; width: 100%; height: auto; aspect-ratio: 1568 / 778; }
+/* driver app: one or two phones on a soft blue glow; the screens are 384×832 recordings from an iPhone */
+.vs2h-phones { display: flex; justify-content: center; gap: clamp(16px, 4vw, 56px); padding: 44px 24px; border-radius: 14px; border: 1px solid var(--line);
+  background: radial-gradient(ellipse 60% 70% at 50% 45%, rgba(77,118,247,.16), transparent 70%), var(--card); }
+.vs2h-shot.vs2h-phone { flex: 0 1 270px; min-width: 0; padding: 7px; border-radius: 40px; background: #07080E; border: 1px solid rgba(255,255,255,.12);
+  box-shadow: 0 30px 70px -28px rgba(40,70,200,.55); }
+.vs2h-phone img { display: block; width: 100%; height: auto; aspect-ratio: 384 / 832; border-radius: 33px; }
+/* dispatcher app: placeholder phones until its screens are recorded */
+.vs2h-soon { width: min(1200px, calc(100% - 40px)); margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+.vs2h-ghost { flex: 0 1 230px; aspect-ratio: 384 / 832; padding: 54px 18px 0; border-radius: 40px; border: 1px dashed rgba(77,118,247,.35); background: rgba(13,15,24,.6);
+  display: flex; flex-direction: column; gap: 14px; }
+.vs2h-ghost i { display: block; height: 46px; border-radius: 12px; background: rgba(77,118,247,.08); animation: vs2h-pulse 2.4s ease-in-out infinite; }
+.vs2h-ghost i:first-child { height: 120px; }
+.vs2h-ghost i:nth-child(2n) { animation-delay: .4s; }
+@keyframes vs2h-pulse { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .vs2h-ghost i { animation: none; } }
+.vs2h-soon .vs2-card { padding: 40px 32px; }
+.vs2h-soon .vs2-ico { display: inline-flex; width: 48px; height: 48px; align-items: center; justify-content: center; border-radius: 12px; background: rgba(77,118,247,.12); color: var(--acc); }
+.vs2h-soon .vs2-ico svg { width: 24px; height: 24px; }
+.vs2h-soon h2 { margin-top: 18px; }
+.vs2h-soon p { margin: 12px 0 0; font-size: 16px; line-height: 1.65; color: var(--muted); }
+.vs2h-soon .vs2-card > div { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 12px; }
+.vs2h-soon button.vs2-btn { border: 1px solid transparent; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .vs2h-cta .vs2-card { padding: 56px 32px; text-align: center; }
 .vs2h-cta h2 { margin: 0; }
 .vs2h-cta p { margin: 14px auto 0; max-width: 560px; font-size: 16px; line-height: 1.65; color: var(--muted); }
@@ -190,7 +222,23 @@ main > [class*="__ecosystemBand"] { display: none !important; }
   .vs2h-copy p { margin-top: 14px; }
   .vs2h h2 { font-size: 26px; }
   .vs2h-cta .vs2-card { padding: 40px 20px; }
+  .vs2h-soon { grid-template-columns: 1fr; gap: 24px; }
 }
+@media (max-width: 640px) {
+  .vs2h-top { padding-top: 40px; }
+  .vs2h-tabs { display: flex; width: 100%; }
+  .vs2h-tabs button { flex: 1; min-width: 0; padding: 0 6px; gap: 6px; font-size: 13px; white-space: nowrap; }
+  .vs2h-tabs .l { display: none; }
+  .vs2h-tabs .s { display: inline; }
+  .vs2h-phones { padding: 24px 12px; gap: 12px; margin-inline: -8px; }
+  .vs2h-shot.vs2h-phone { padding: 5px; border-radius: 26px; }
+  .vs2h-phone img { border-radius: 21px; }
+  .vs2h-ghost { padding: 34px 10px 0; border-radius: 26px; gap: 8px; }
+  .vs2h-ghost i { height: 28px; }
+  .vs2h-ghost i:first-child { height: 70px; }
+}
+/* narrow phones: the three short labels fit only without icons */
+@media (max-width: 420px) { .vs2h-tabs button svg { display: none; } }
 
 /* ---------- tablet / phone ---------- */
 @media (max-width: 1100px) {

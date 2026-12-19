@@ -66,10 +66,10 @@ http.createServer((req, res) => {
     return fs.readFile(path.join(ROOT, page.html), 'utf8', (e, html) => {
       if (e) return send(res, 500, 'missing page', 'text/plain');
       // into <head>: extra nodes in <body> break React hydration (error #418)
-      // on /how-it-works the About sections are hidden from the first paint and "About" is not the current menu item
-      // (demo/v2.js removes this style once client-side navigation leaves the page)
+      // on /how-it-works the About sections are hidden from the first paint and "About" is not the current menu item,
+      // "Экосистема" is (demo/v2.js gives it the class .vs2-eco; it removes this style once client-side navigation leaves the page)
       const how = route === '/how-it-works' ? '<style id="vs2-how-style">main > section, main > [class*="__ecosystemBand"] { display: none !important; }'
-        + 'header nav a[class*="__current"] { background: transparent !important; color: rgb(168,184,216) !important; font-weight: 400 !important; }</style>' : '';
+        + 'header nav a[class*="__current"]:not(.vs2-eco) { background: transparent !important; color: rgb(168,184,216) !important; font-weight: 400 !important; }</style>' : '';
       send(res, 200, html.replace('</head>', inject() + how + '</head>'), TYPES['.html']);
     });
   }
